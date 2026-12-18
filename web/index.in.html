@@ -16,13 +16,21 @@ h1,h2,p{margin:0}h1,h2,.piece{font-family:Georgia,"Songti SC",serif;font-weight:
 p{max-width:740px;color:var(--muted);margin-top:10px}.tabs{gap:0;margin:32px 0 0;flex-wrap:nowrap}.tabs button{flex:1;text-align:left;border-bottom:3px solid var(--fine);padding:12px;color:var(--muted)}.tabs button[aria-pressed=true]{border-color:var(--clay);color:var(--clay);font-weight:700}
 code,pre,small,.tag{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
 .stage{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch;background:white;border:1px solid var(--fine);border-top:none}
-.gallery{display:grid;grid-template-columns:42% 1fr;gap:10%;padding:7%;align-items:center;min-width:0;background:#e9dfd0;background-image:linear-gradient(115deg,#f2ebdf,transparent 85%)}
-svg{width:100%;display:block}.piece{font-size:clamp(18px,1.75vw,22px);white-space:pre-line;overflow-wrap:anywhere;line-height:1.35}
-.plaque{background:#fffdf7;padding:20px 16px;box-shadow:1px 3px 0 #bfb5a6,4px 12px 20px #67462719;border-top:2px solid var(--ink)}
+.gallery{display:grid;grid-template-columns:32% 1fr;gap:4%;padding:4%;align-items:center;min-width:0;background:#e9dfd0;background-image:linear-gradient(115deg,#f2ebdf,transparent 85%)}
+svg{width:100%;display:block}.piece{font-size:18px;font-size:clamp(15px,6cqw,22px);white-space:pre-line;overflow-wrap:anywhere;line-height:1.35}
+.plaque{container-type:inline-size;background:#fffdf7;padding:20px 16px;box-shadow:1px 3px 0 #bfb5a6,4px 12px 20px #67462719;border-top:2px solid var(--ink)}
 .receipt{padding:28px;min-width:0}.tag{color:var(--clay);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
 pre{background:#f6f4ee;padding:12px 14px}small{display:block;color:var(--muted)}.download{background:var(--clay);color:#fff;padding:12px 18px;text-decoration:none;border-radius:3px;font-weight:600}
 section{margin-top:30px}footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--fine)}#digest{max-width:710px}
-@media(max-width:780px){.stage{grid-template-columns:100%}.tabs button{font-size:14px;padding:10px 3px}.receipt{padding:20px}.gallery{gap:6%;padding:7% 5%;grid-template-columns:36% 1fr}h1{margin-top:28px}.plaque{padding:14px}.row{gap:11px}.logo{font-size:20px}nav{font-size:14px}}
+@media(max-width:780px){.stage{grid-template-columns:100%}.tabs button{font-size:14px;padding:10px 3px}.receipt{padding:20px}.gallery{gap:4%;padding:4%;grid-template-columns:30% 1fr}h1{margin-top:28px}.plaque{padding:14px}.row{gap:11px}.logo{font-size:20px}nav{font-size:14px}}
+@media(max-width:560px),(min-width:781px) and (max-width:1040px){
+  .gallery{grid-template-columns:1fr;justify-items:center;align-content:center;gap:8px;padding:16px 10px 22px}
+  .gallery svg{max-width:136px}
+  .plaque{width:min(100%,385px);padding:12px;text-align:center}
+}
+#comparison{display:block;border-block:1px solid var(--fine);padding:10px 0;margin:13px 0;font-weight:650;font-size:14px;color:var(--clay)}
+#caption{letter-spacing:.075em}#copy{display:block;margin:-8px 0 9px auto;font-size:14px;font-weight:600}
+#example{line-height:1.8;white-space:pre-wrap}#hash{margin-top:6px}
 </style>
 </head>
 <body>
@@ -51,10 +59,10 @@ section{margin-top:30px}footer{margin-top:28px;padding-top:20px;border-top:1px s
 </svg>
 <div class="plaque"><div class="piece" id="output"></div></div>
 </div>
-<div class="receipt"><div class="tag" id="caption"></div><h2 id="version"></h2><p id="note"></p><pre id="cmd"></pre><small id="files"></small><small id="hash"></small></div>
+<div class="receipt"><div class="tag" id="caption"></div><h2 id="version"></h2><p id="note"></p><div id="comparison"></div><pre id="cmd"></pre><small id="files"></small><small id="hash"></small></div>
 </div>
 <section><div class="row"><h2 id="try"></h2><a id="kit" class="download" download href="skillpack-kit.zip"></a></div>
-<p id="how"></p><pre id="example"></pre><small id="digest"></small></section>
+<p id="how"></p><pre id="example"></pre><button id="copy" type="button"></button><small id="digest"></small></section>
 <footer><small id="limits"></small><a id="docs" href="https://github.com/shizhen-yi/skillpack/tree/main/examples"></a></footer>
 </main>
 <script>
@@ -69,37 +77,62 @@ let zh=new URLSearchParams(location.search).get('lang')==='zh';
 const set=(id,value)=>{document.getElementById(id).textContent=value};
 const tr=(en,cn)=>zh?cn:en;
 const active=()=>Math.max(0,data.steps.findIndex(x=>x.op===location.hash.slice(1)));
+
+async function copyText(button,block){
+  const text=block.textContent;
+  const original=button.dataset.label;
+  const request=Symbol();
+  button.copyRequest=request;
+  const active=()=>button.copyRequest===request && block.textContent===text && button.dataset.label===original;
+  try{
+    await navigator.clipboard.writeText(text);
+    if(!active())return;
+    button.textContent=tr('Copied','已复制');
+  }catch(_){
+    if(!active())return;
+    const selection=window.getSelection(),range=document.createRange();
+    range.selectNodeContents(block);
+    selection.removeAllRanges();selection.addRange(range);
+    button.textContent=tr('Selected · copy manually','已选中，请手动复制');
+  }
+  setTimeout(()=>{if(active())button.textContent=original},1900);
+}
 function render(){
   document.documentElement.lang=tr('en','zh-CN');
   const n=active(), row=data.steps[n], pkg=data.packages[row.package];
   set('lang',tr('中文','English'));
   set('title',tr('Can you get the old label back?','升级之后，能换回旧展签吗？'));
-  set('intro',tr('Follow one fictional museum object through a Skill upgrade. Switch steps to see the actual sample output from three separate runs of the local tool.','用同一件虚构展品验证 Skill 升级。切换三个步骤，可以看到本地工具分三次读取样例生成的实际结果。'));
+  set('intro',tr('Four identifiers were replaced and two datasets swapped for fictional samples. Follow the same exhibit through an upgrade and a rollback.','先替换 4 处标记、换入 2 份虚构样本。再看同一件展品升级和回退后，展签与引用文件发生了什么变化。'));
   document.querySelectorAll('[data-n]').forEach((e,i)=>{
     e.textContent='0'+(i+1)+'   '+tr(['Install','Upgrade','Roll back'][i],['安装','升级','回退'][i]);
     e.setAttribute('aria-pressed',String(i===n));
     e.onclick=()=>{location.hash=data.steps[i].op};
   });
   set('output',row.output);
-  set('caption',tr('Recorded output','实测回放')+'   /   gallery-label');
-  set('version',tr('Loaded ','已加载 ')+row.version);
+  set('caption',tr('Template replay','本地模板回放')+'   /   gallery-label');
+  set('version',tr('Local snapshot ','本地快照 ')+row.version);
   set('note',tr([
-    'Four markers were replaced and two datasets were swapped for synthetic examples. The old template puts the maker on a separate line.',
+    'The first template puts the maker on the second line. Its reference file is included in the snapshot.',
     'The template changed. This copy loads the new style guide. The earlier release remains intact.',
     'The original output and every file match the first install. The newer snapshot is still available.'
   ][n],[
-    '替换了 4 处标记和 2 份数据。原版把作者单独放在第二行。',
+    '原版把作者单独放在第二行。排版指南和模板一起保存在快照里。',
     '新版启用新的排版指南，作者移到第一行。上一版仍然完整保留。',
     '回退后，展签内容和每个文件都与首次安装一致。新版快照仍然保留。'
   ][n]));
+  const ref=i=>data.packages[i].files.find(f=>f.startsWith('references/')).split('/').pop();
+  set('comparison',n===0?tr('Original guide · ','原始指南 · ')+ref(0):ref(n===1?0:1)+'   →   '+ref(n===1?1:0));
   const target=n===2?'gallery-label':'examples/gallery-label-v'+(n+1)+'.zip';
   set('cmd','python3 skillpack.pyz '+row.op+' '+target+' --root demo-store');
   set('files',pkg.files.length+tr(' files · ',' 个文件 · ')+pkg.files.find(f=>f.startsWith('references/')));
   set('hash','ZIP SHA-256  '+pkg.sha256);
   set('try',tr('Run it on your machine','在本机复现'));
   set('kit',tr('Download offline kit ↓','下载离线工具包 ↓'));
-  set('how',tr('Use Python 3.9 or newer. Unzip the kit, open START.md and run step 01 before checking the loaded output.','使用 Python 3.9 或以上版本。解压并打开 START.md，先执行第 01 步，再用下面的命令检查实际加载的展签。'));
-  set('example','python3 skillpack.pyz probe gallery-label --root demo-store');
+  set('how',tr('Unzip the kit and run these commands once in its folder with Python 3.9+. Use a fresh demo-store. Open START.md for the full upgrade and rollback.','在解压后的目录用 Python 3.9 或以上版本执行以下两条命令，首次运行请使用新的 demo-store 目录。升级和回退的完整步骤见 START.md。'));
+  set('example','python3 skillpack.pyz install examples/gallery-label-v1.zip --root demo-store\npython3 skillpack.pyz probe gallery-label --root demo-store --expect 1.0.0');
+  set('copy',tr('Copy both commands','复制两条命令'));
+  document.getElementById('copy').dataset.label=document.getElementById('copy').textContent;
+  document.getElementById('copy').onclick=e=>copyText(e.currentTarget,document.getElementById('example'));
   set('digest','KIT SHA-256  '+data.artifacts['skillpack-kit.zip']);
   set('limits',tr('Local template check · no external agent or model call','本地模板核对 · 未调用外部宿主或模型'));
   set('docs',tr('Inspect the source examples ↗','查看原始示例 ↗'));

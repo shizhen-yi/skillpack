@@ -1,22 +1,28 @@
-# Skillpack · Skill 打包、脱敏与回退工具
+# Skillpack · 打包与回退
 
-[English](README.md) · [看一次完整升级与回退](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh) · [下载离线工具包](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip)
+[English](README.md)
 
-准备分享一份 Skill 时，怎样把客户数据换成虚构样本，还能让表格、引用和模板继续工作？新版出了问题，怎样证明旧版文件和输出都已恢复？
+**回退一个 Skill，旧版引用的文件也能一起回来吗？**
 
-Skillpack 把这两件事做成了一套本地命令。支持 macOS、Linux 和 Python 3.9 及以上版本，只用标准库。运行时无需联网、模型或账号。
+你指定哪些内容要脱敏，Skillpack 负责替换、打包、校验，并保存可切换的本地版本。拿一张展签试试。升级后，作者挪到第一行，排版指南也从 `legacy.md` 换成了 `style.md`。
 
-## 用虚构展签试一次
+**[看回退演示，查旧文件有没有回来 →](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh#upgrade)**
 
-下载离线包，解压后按 [START.md](docs/START.md) 操作。也可在源码根目录直接运行 `python3 tools/build.py`。后者会在临时目录里完成打包、安装、升级、回退，每一步另开进程读取样例，对比归档和安装位的所有文件。
+[![新版展签把作者放在第一行，引用 style.md。回退后，作者回到第二行，legacy.md 也回来了。](docs/rollback-zh.png)](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh#upgrade)
 
-| 动作 | 重新读取的版本 | 展签第一行 | 引用文件 |
-| --- | --- | --- | --- |
-| 安装 | 1.0.0 | Sample Vessel — 1888 | legacy.md |
-| 升级 | 1.1.0 | Sample Vessel (1888) — Taylor Reed | style.md |
-| 回退 | 1.0.0 | Sample Vessel — 1888 | legacy.md |
+回退后，6 个文件和首次安装时逐字节一致。[查看运行记录](docs/receipt.json)。页面回放的是用虚构数据做的本地模板检查。
 
-打开 `dist/index.html` 回看结果，或查看[实测回执](docs/receipt.json)。再次构建请用 `--out` 指定新目录。
+## 在本地复现
+
+macOS 或 Linux 上使用 Python 3.9 及以上版本，只用标准库，无需联网或模型账号。
+
+下载[离线工具包](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip)，解压后按 [START.md](docs/START.md) 操作。也可以在源码根目录执行以下命令。
+
+```sh
+python3 tools/build.py
+```
+
+脚本在临时目录中依次打包、安装、升级、回退。每一步都另开进程读取样例，对照压缩包检查所有文件和展签输出。打开 `dist/index.html` 回看结果。再次构建请用 `--out` 指定新目录。
 
 ## 处理自己的 Skill
 

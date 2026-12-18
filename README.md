@@ -1,20 +1,18 @@
 # Skillpack
 
-**Prepare a shareable Skill, check the ZIP, upgrade it locally and prove you can get the previous version back.**
+[中文指南](README.zh-CN.md)
 
-[中文指南](README.zh-CN.md) · [Explore a real upgrade run](https://shizhen-yi.github.io/shizhen-yi/skillpack/) · [Download the offline kit](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip) · [Package format](docs/format.md)
+**When you roll back a Skill, do you get its files back too?**
 
-A gallery changed its label template. The new template fits the screen but fails on old printers. Can you recover the previous layout, including the reference document that was removed?
+Skillpack replaces private data you specify, checks the ZIP and keeps local versions you can switch between. Try it on a museum label. The upgrade moves the maker’s name and replaces `legacy.md` with `style.md`.
 
-| Step | Loaded version | First line of the sample | Reference |
-| --- | --- | --- | --- |
-| Install | 1.0.0 | Sample Vessel — 1888 | `legacy.md` |
-| Upgrade | 1.1.0 | Sample Vessel (1888) — Taylor Reed | `style.md` |
-| Roll back | 1.0.0 | Sample Vessel — 1888 | `legacy.md` |
+**[Replay the rollback and check which file comes back →](https://shizhen-yi.github.io/shizhen-yi/skillpack/#upgrade)**
 
-These are the [checked outputs](docs/receipt.json) from separate processes reading a local snapshot. The records are fictional. The probe renders a declared template without running bundled code.
+[![Version 1.1.0 uses style.md and puts the maker on line one. Rolling back to 1.0.0 restores legacy.md and the original second line.](docs/rollback-en.png)](https://shizhen-yi.github.io/shizhen-yi/skillpack/#upgrade)
 
-## Try it
+All six files matched the original install, down to the last byte. [See the run record](docs/receipt.json). The demo replays a local template check with fictional data.
+
+## Reproduce the run
 
 Use Python 3.9+ on macOS or Linux. The CLI uses the standard library. No network access, account or model is needed.
 
