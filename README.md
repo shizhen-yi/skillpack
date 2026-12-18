@@ -1,0 +1,79 @@
+# Skillpack
+
+**Prepare a shareable Skill, check the ZIP, upgrade it locally and prove you can get the previous version back.**
+
+[中文指南](README.zh-CN.md) · [Explore a real upgrade run](https://shizhen-yi.github.io/shizhen-yi/skillpack/) · [Download the offline kit](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip) · [Package format](docs/format.md)
+
+A gallery changed its label template. The new template fits the screen but fails on old printers. Can you recover the previous layout, including the reference document that was removed?
+
+| Step | Loaded version | First line of the sample | Reference |
+| --- | --- | --- | --- |
+| Install | 1.0.0 | Sample Vessel — 1888 | `legacy.md` |
+| Upgrade | 1.1.0 | Sample Vessel (1888) — Taylor Reed | `style.md` |
+| Roll back | 1.0.0 | Sample Vessel — 1888 | `legacy.md` |
+
+These are the [checked outputs](docs/receipt.json) from separate processes reading a local snapshot. The records are fictional. The probe renders a declared template without running bundled code.
+
+## Try it
+
+Use Python 3.9+ on macOS or Linux. The CLI uses the standard library. No network access, account or model is needed.
+
+**Without cloning** — unzip the [offline kit](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip), read [START.md](docs/START.md), and run `python3 skillpack.pyz --help`. The kit includes both example releases and two optional assistant Skills.
+
+**From source** — run this in a fresh checkout.
+
+```sh
+python3 tools/build.py
+```
+
+That command builds a single-file CLI, checks a dry run against the real archive, installs both releases in sequence and rolls back inside a temporary store. It compares every installed file with the selected ZIP and checks each rendered output. Inspect `dist/receipt.json` and open `dist/index.html` to replay it. Use `--out` with a new directory for another build.
+
+## Package a Skill
+
+Prepare a clean source directory with [SKILL.md](examples/v1/SKILL.md). Keep private mappings, original datasets, unrelated files and release output away from your public repository. Start with the invented [example fixtures](examples).
+
+```sh
+python3 -m skillpack scan examples/v1 --rules examples/rules.json
+```
+
+The example deliberately triggers findings and exits with status 1. The report contains categories and file numbers in sorted relative-path order. It omits the matched text. The mapping file translates four fictional identifiers. Two entire data files will be replaced with [shape-matched examples](examples/samples).
+
+```sh
+python3 -m skillpack pack examples/v1 --rules examples/rules.json --samples examples/samples -o first.zip --dry-run
+python3 -m skillpack pack examples/v1 --rules examples/rules.json --samples examples/samples -o first.zip
+python3 -m skillpack verify first.zip --rules examples/rules.json --expect-name gallery-label --expect 1.0.0
+python3 -m skillpack pack examples/v2 --rules examples/rules.json --samples examples/samples -o second.zip
+```
+
+`--rules` and `--samples` are optional. For an unversioned Skill, add `--version 1.0.0` to write `metadata.version` into the copy only. Review the final text, datasets, scripts and filenames before sharing. The scanner cannot infer which plain words, values or combinations are confidential.
+
+## Upgrade and recover
+
+```sh
+python3 -m skillpack install first.zip --root demo-store
+python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
+python3 -m skillpack upgrade second.zip --root demo-store --dry-run
+python3 -m skillpack upgrade second.zip --root demo-store
+python3 -m skillpack status gallery-label --root demo-store --expect 1.1.0
+python3 -m skillpack probe gallery-label --root demo-store --expect 1.1.0
+python3 -m skillpack rollback gallery-label --root demo-store
+python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
+```
+
+Use `--sha256` with a trusted digest on verify, install or upgrade. Use `status --show-path` locally if you need the exact snapshot location. Skillpack manages its own directory. It does not register Skills in a host, modify an existing agent setup or establish which version a running host cached. Confirm actual host loading separately.
+
+## Use with an assistant
+
+- [Skillpack Prepare](skills/skillpack-prepare/SKILL.md) walks through synthetic data replacement, redaction and review.
+- [Skillpack Release](skills/skillpack-release/SKILL.md) walks through identity checks, upgrades, probes and recovery.
+
+Each Skill requires the CLI. Keep the private mapping outside the package and give assistants only material they may read. Review the [format, limits and recovery procedure](docs/format.md) before using your own files.
+
+## Verify the build
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/build.py --out check-build
+```
+
+The test suite covers incomplete inputs, structural changes, leaks, package integrity, snapshot drift, concurrent writers, interrupted state commits and repeated rollbacks. Our tests use local filesystems. Power-loss recovery and third-party agent runtimes are outside the test scope.

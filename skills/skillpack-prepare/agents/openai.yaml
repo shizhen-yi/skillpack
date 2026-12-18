@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skillpack Prepare"
+  short_description: "Sanitize Skill examples and verify release archives"
+  default_prompt: "Use $skillpack-prepare to review and package a Skill for sharing."

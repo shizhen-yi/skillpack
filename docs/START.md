@@ -1,0 +1,22 @@
+# Skillpack · Quick start / 快速上手
+
+Unzip the kit and run the commands from its directory with Python 3.9 or later. Use a fresh, dedicated directory for the store. The example uses invented exhibit records. No network connection or third-party packages are required.
+
+解压后在当前目录执行。需要 Python 3.9 或以上版本。请使用新的演示目录。所有展品均为虚构，脚本只操作指定的本地版本库，原有宿主的配置保持不变。
+
+```sh
+python3 skillpack.pyz verify examples/gallery-label-v1.zip
+python3 skillpack.pyz install examples/gallery-label-v1.zip --root demo-store
+python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.0.0
+python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store --dry-run
+python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store
+python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.1.0
+python3 skillpack.pyz rollback gallery-label --root demo-store
+python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.0.0
+```
+
+The first and last labels must match. Compare the middle label with `receipt.json`. The sample uses a simple text template. Skillpack never executes bundled scripts. The `skills` folder contains two optional assistant procedures that use this CLI. Keep the CLI available when you use them.
+
+首尾展签应完全一致。中间的新版输出可与 `receipt.json` 核对。工具只加载本地样例和模板。`skills` 下的两个操作 Skill 需要配合命令行工具使用。实际宿主是否已切换需另行检查。
+
+[Read the guide and get the editable examples / 说明与可编辑样例](https://github.com/shizhen-yi/skillpack)

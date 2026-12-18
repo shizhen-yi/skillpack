@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Skillpack · Gallery Label</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#221d1d;--clay:#8b2c1f;--paper:#fbf8f2;--fine:#d9d1c4;--muted:#635b57}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{width:min(1100px,92%);margin:auto;padding-bottom:48px}
+nav,footer,.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{border-bottom:1px solid var(--ink);padding:18px 0}a,button{color:var(--clay);font:inherit;cursor:pointer;text-underline-offset:4px}
+button{background:none;border:none;padding:5px}button:hover,a:hover{text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid #4874a9;outline-offset:3px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.06em}.logo span{display:inline-block;width:16px;height:18px;background:var(--clay);transform:skewY(-15deg);vertical-align:middle;margin-right:16px;box-shadow:4px 3px var(--paper),6px 5px var(--clay)}
+h1,h2,p{margin:0}h1,h2,.piece{font-family:Georgia,"Songti SC",serif;font-weight:500;line-height:1.13}h1{font-size:clamp(38px,6vw,76px);letter-spacing:-.04em;margin:40px 0 12px}h2{font-size:28px}
+p{max-width:740px;color:var(--muted);margin-top:10px}.tabs{gap:0;margin:32px 0 0;flex-wrap:nowrap}.tabs button{flex:1;text-align:left;border-bottom:3px solid var(--fine);padding:12px;color:var(--muted)}.tabs button[aria-pressed=true]{border-color:var(--clay);color:var(--clay);font-weight:700}
+code,pre,small,.tag{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.stage{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch;background:white;border:1px solid var(--fine);border-top:none}
+.gallery{display:grid;grid-template-columns:42% 1fr;gap:10%;padding:7%;align-items:center;min-width:0;background:#e9dfd0;background-image:linear-gradient(115deg,#f2ebdf,transparent 85%)}
+svg{width:100%;display:block}.piece{font-size:clamp(18px,1.75vw,22px);white-space:pre-line;overflow-wrap:anywhere;line-height:1.35}
+.plaque{background:#fffdf7;padding:20px 16px;box-shadow:1px 3px 0 #bfb5a6,4px 12px 20px #67462719;border-top:2px solid var(--ink)}
+.receipt{padding:28px;min-width:0}.tag{color:var(--clay);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+pre{background:#f6f4ee;padding:12px 14px}small{display:block;color:var(--muted)}.download{background:var(--clay);color:#fff;padding:12px 18px;text-decoration:none;border-radius:3px;font-weight:600}
+section{margin-top:30px}footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--fine)}#digest{max-width:710px}
+@media(max-width:780px){.stage{grid-template-columns:100%}.tabs button{font-size:14px;padding:10px 3px}.receipt{padding:20px}.gallery{gap:6%;padding:7% 5%;grid-template-columns:36% 1fr}h1{margin-top:28px}.plaque{padding:14px}.row{gap:11px}.logo{font-size:20px}nav{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><div class="logo"><span></span>Skillpack</div><div class="row"><a href="https://github.com/shizhen-yi/skillpack">GitHub ↗</a><button id="lang"></button></div></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="tabs"><button data-n="0"></button><button data-n="1"></button><button data-n="2"></button></div>
+<div class="stage" aria-live="polite">
+<div class="gallery">
+<svg viewBox="0 0 228 280" aria-hidden="true">
+<defs>
+<linearGradient id="glaze"><stop stop-color="#3e2926"/><stop offset=".18" stop-color="#994c37"/><stop offset=".4" stop-color="#c1714b"/><stop offset=".7" stop-color="#b25c39"/><stop offset="1" stop-color="#6e362c"/></linearGradient>
+<clipPath id="pot"><path d="M72 22H156Q145 56 168 79C188 99 210 116 206 153Q201 205 148 239H80Q27 205 22 153C18 116 40 99 60 79Q83 56 72 22Z"/></clipPath>
+<pattern id="inlay" width="20" height="15" patternUnits="userSpaceOnUse"><path d="M0 15L10 2L20 15" fill="none" stroke="#f4deab" stroke-width="3"/></pattern>
+</defs>
+<ellipse cx="117" cy="248" rx="100" ry="13" fill="#674333" opacity=".13"/>
+<path d="M70 76Q-19 65 42 147M158 76Q247 65 186 147" fill="none" stroke="#89432c" stroke-width="14"/>
+<path d="M78 222H150L158 244Q114 256 70 244Z" fill="#66342a"/>
+<g clip-path="url(#pot)">
+<rect width="228" height="248" fill="url(#glaze)"/>
+<path d="M12 102Q114 130 216 102L215 183Q114 220 13 183Z" fill="#292628"/>
+<path d="M12 107Q114 135 216 107M12 179Q114 214 216 179M60 59Q114 69 168 59" stroke="#f5d799" stroke-width="4" fill="none"/>
+<rect width="228" y="135" height="30" fill="url(#inlay)"/>
+<path d="M2 165Q70 245 227 129L225 256L0 254Z" fill="#321813" opacity=".14"/>
+</g><ellipse cx="114" cy="22" rx="48" ry="10" fill="#371d1b" stroke="#96513b" stroke-width="7"/>
+</svg>
+<div class="plaque"><div class="piece" id="output"></div></div>
+</div>
+<div class="receipt"><div class="tag" id="caption"></div><h2 id="version"></h2><p id="note"></p><pre id="cmd"></pre><small id="files"></small><small id="hash"></small></div>
+</div>
+<section><div class="row"><h2 id="try"></h2><a id="kit" class="download" download href="skillpack-kit.zip"></a></div>
+<p id="how"></p><pre id="example"></pre><small id="digest"></small></section>
+<footer><small id="limits"></small><a id="docs" href="https://github.com/shizhen-yi/skillpack/tree/main/examples"></a></footer>
+</main>
+<script>
+const data=__DATA__;
+if(location.protocol==='file:'){
+  const dataBytes=Uint8Array.from(atob('__KIT__'),ch=>ch.charCodeAt(0));
+  const a=document.getElementById('kit');
+  a.href=URL.createObjectURL(new Blob([dataBytes],{type:'application/zip'}));
+  a.download='skillpack-kit.zip';
+}
+let zh=new URLSearchParams(location.search).get('lang')==='zh';
+const set=(id,value)=>{document.getElementById(id).textContent=value};
+const tr=(en,cn)=>zh?cn:en;
+const active=()=>Math.max(0,data.steps.findIndex(x=>x.op===location.hash.slice(1)));
+function render(){
+  document.documentElement.lang=tr('en','zh-CN');
+  const n=active(), row=data.steps[n], pkg=data.packages[row.package];
+  set('lang',tr('中文','English'));
+  set('title',tr('Can you get the old label back?','升级之后，能换回旧展签吗？'));
+  set('intro',tr('Follow one fictional museum object through a Skill upgrade. Switch steps to see the actual sample output from three separate runs of the local tool.','用同一件虚构展品验证 Skill 升级。切换三个步骤，可以看到本地工具分三次读取样例生成的实际结果。'));
+  document.querySelectorAll('[data-n]').forEach((e,i)=>{
+    e.textContent='0'+(i+1)+'   '+tr(['Install','Upgrade','Roll back'][i],['安装','升级','回退'][i]);
+    e.setAttribute('aria-pressed',String(i===n));
+    e.onclick=()=>{location.hash=data.steps[i].op};
+  });
+  set('output',row.output);
+  set('caption',tr('Recorded output','实测回放')+'   /   gallery-label');
+  set('version',tr('Loaded ','已加载 ')+row.version);
+  set('note',tr([
+    'Four markers were replaced and two datasets were swapped for synthetic examples. The old template puts the maker on a separate line.',
+    'The template changed. This copy loads the new style guide. The earlier release remains intact.',
+    'The original output and every file match the first install. The newer snapshot is still available.'
+  ][n],[
+    '替换了 4 处标记和 2 份数据。原版把作者单独放在第二行。',
+    '新版启用新的排版指南，作者移到第一行。上一版仍然完整保留。',
+    '回退后，展签内容和每个文件都与首次安装一致。新版快照仍然保留。'
+  ][n]));
+  const target=n===2?'gallery-label':'examples/gallery-label-v'+(n+1)+'.zip';
+  set('cmd','python3 skillpack.pyz '+row.op+' '+target+' --root demo-store');
+  set('files',pkg.files.length+tr(' files · ',' 个文件 · ')+pkg.files.find(f=>f.startsWith('references/')));
+  set('hash','ZIP SHA-256  '+pkg.sha256);
+  set('try',tr('Run it on your machine','在本机复现'));
+  set('kit',tr('Download offline kit ↓','下载离线工具包 ↓'));
+  set('how',tr('Use Python 3.9 or newer. Unzip the kit, open START.md and run step 01 before checking the loaded output.','使用 Python 3.9 或以上版本。解压并打开 START.md，先执行第 01 步，再用下面的命令检查实际加载的展签。'));
+  set('example','python3 skillpack.pyz probe gallery-label --root demo-store');
+  set('digest','KIT SHA-256  '+data.artifacts['skillpack-kit.zip']);
+  set('limits',tr('Local template check · no external agent or model call','本地模板核对 · 未调用外部宿主或模型'));
+  set('docs',tr('Inspect the source examples ↗','查看原始示例 ↗'));
+}
+document.getElementById('lang').onclick=()=>{zh=!zh;render()};
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>

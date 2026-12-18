@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skillpack Release"
+  short_description: "Check local Skill upgrades and restore prior versions"
+  default_prompt: "Use $skillpack-release to verify a local Skill upgrade or rollback."
