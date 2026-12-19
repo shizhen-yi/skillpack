@@ -16,9 +16,19 @@ All six files matched the original install, down to the last byte. [See the run 
 
 Use Python 3.9+ on macOS or Linux. The CLI uses the standard library. No network access, account or model is needed.
 
-**Without cloning** — unzip the [offline kit](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip), read [START.md](docs/START.md), and run `python3 skillpack.pyz --help`. The kit includes both example releases and two optional assistant Skills.
+### Try the download
 
-**From source** — run this in a fresh checkout.
+Unzip the [offline kit](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip) and open the folder containing `skillpack.pyz`. Check the first release without installing it.
+
+```sh
+python3 skillpack.pyz verify examples/gallery-label-v1.zip
+```
+
+Look for `gallery-label`, version `1.0.0` and `file_count` of 6. To see the label change and come back, follow [START.md](docs/START.md) in the kit. Use a fresh `demo-store`. The kit runs with `python3 skillpack.pyz`.
+
+### Run from source
+
+The commands below use a fresh checkout of this repository. If you see `No module named skillpack` in the download folder, use the kit instructions above.
 
 ```sh
 python3 tools/build.py
@@ -66,6 +76,8 @@ Only the relative document name is added to the error. Keep that output local. F
 ````
 
 ## Upgrade and recover
+
+Continue with `first.zip` and `second.zip` from the source example above. For the offline kit, use the two gallery archives in [START.md](docs/START.md).
 
 ```sh
 python3 -m skillpack install first.zip --root demo-store

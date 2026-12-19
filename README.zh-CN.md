@@ -16,7 +16,19 @@
 
 macOS 或 Linux 上使用 Python 3.9 及以上版本，只用标准库，无需联网或模型账号。
 
-下载[离线工具包](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip)，解压后按 [START.md](docs/START.md) 操作。也可以在源码根目录执行以下命令。
+### 下载后直接试
+
+解压[离线工具包](https://shizhen-yi.github.io/shizhen-yi/skillpack/skillpack-kit.zip)，在有 `skillpack.pyz` 的目录里执行这条命令，先校验旧版，无需安装。
+
+```sh
+python3 skillpack.pyz verify examples/gallery-label-v1.zip
+```
+
+输出应包含 `gallery-label`、版本 `1.0.0` 和文件数 `file_count` 6。想看展签如何升级再回退，按包内的 [START.md](docs/START.md) 操作，使用新的 `demo-store` 目录。工具包里的命令都以 `python3 skillpack.pyz` 开头。
+
+### 从源码运行
+
+后面的命令在新克隆的仓库根目录执行。如果在解压目录遇到 `No module named skillpack`，回到上面的工具包步骤即可。
 
 ```sh
 python3 tools/build.py
@@ -62,6 +74,8 @@ python3 -m skillpack pack my-skill -o preview.zip --dry-run --show-file
 ````
 
 ## 切换版本
+
+下面接着使用源码示例生成的 `first.zip`。如果你下载的是离线工具包，请用 [START.md](docs/START.md) 里的两份展签样例。
 
 ```sh
 python3 -m skillpack pack examples/v2 --rules examples/rules.json --samples examples/samples -o second.zip
