@@ -67,6 +67,12 @@ Use `--sha256` with a trusted digest on verify, install or upgrade. Use `status 
 
 Each Skill requires the CLI. Keep the private mapping outside the package and give assistants only material they may read. Review the [format, limits and recovery procedure](docs/format.md) before using your own files.
 
+With the Python CLI ready, you can add one assistant to an empty Codex project. Use Node.js, Git and a POSIX shell. The command copies instructions into the project's `.agents/skills` and may overwrite a Skill of the same name. It leaves `skillpack.pyz` and the store for you to set up separately. For upgrades and recovery, substitute `skillpack-release`.
+
+```sh
+DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.11.0 add shizhen-yi/skillpack --skill skillpack-prepare --agent codex --copy
+```
+
 ## Verify the build
 
 ```sh

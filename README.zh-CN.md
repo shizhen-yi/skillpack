@@ -59,4 +59,12 @@ python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
 
 `probe` 使用可选的 `probe.json` 和本地文本模板，不执行包内脚本。工具管理独立目录，未接管任何宿主。实际宿主加载的版本需单独验证。遇到锁或损坏的快照，请保留整个目录，用可核实的旧包在新目录恢复。
 
+## 在 Codex 中使用助手
+
 配套的 [Skillpack Prepare](skills/skillpack-prepare/SKILL.md) 和 [Skillpack Release](skills/skillpack-release/SKILL.md) 分别指导发布准备和升级恢复，均需要命令行工具。[格式与限制](docs/format.md)列出支持的文件类型、容量上限及恢复步骤。
+
+已有 Python 命令行工具后，可在空项目中用 Node.js、Git 和兼容 POSIX 的终端安装一个助手。以下命令仅复制助手指令到项目的 `.agents/skills`，可能覆盖同名 Skill。它不会安装 `skillpack.pyz`，也不会创建版本库。需要升级和恢复指导时，把名称换成 `skillpack-release`。
+
+```sh
+DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.11.0 add shizhen-yi/skillpack --skill skillpack-prepare --agent codex --copy
+```
