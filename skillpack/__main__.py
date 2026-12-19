@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, bundle, store
-from .checks import load_json, probe, require
+from .checks import MarkdownReferenceError, load_json, probe, require
 from .redact import scan
 
 
@@ -46,6 +46,12 @@ def parser():
             q.add_argument("--root", required=True, type=Path, help="dedicated local store")
         if op in ("pack", "install", "upgrade", "rollback"):
             q.add_argument("--dry-run", action="store_true", help="validate without writing")
+        if op != "scan":
+            q.add_argument(
+                "--show-file",
+                action="store_true",
+                help="on a broken Markdown link, include the relative source filename locally",
+            )
         if op == "status":
             q.add_argument(
                 "--show-path", action="store_true", help="include absolute path for local use"
@@ -147,6 +153,14 @@ def main():
         print(
             json.dumps({"error": "invalid encoding, filesystem or resource limit"}), file=sys.stderr
         )
+        return 2
+    except MarkdownReferenceError as exc:
+        detail = {"error": str(exc), "file_id": exc.file_id, "line": exc.line}
+        if args.show_file:
+            detail["file"] = exc.path
+        else:
+            detail["hint"] = "Use --show-file locally to see the relative filename."
+        print(json.dumps(detail, ensure_ascii=False), file=sys.stderr)
         return 2
     except ValueError as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)

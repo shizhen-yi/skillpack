@@ -236,17 +236,33 @@ def swap_samples(files, samples):
     return result
 
 
+class MarkdownReferenceError(ValueError):
+    """A position in the prepared file, without the link text or its target."""
+
+    def __init__(self, path, files, line):
+        super().__init__("missing or unsafe local Markdown reference")
+        self.path = path
+        self.file_id = "f%03d" % (sorted(files).index(path) + 1)
+        self.line = line
+
+
 def links(path, data, files):
     """Check simple relative inline Markdown links and reference definitions."""
-    text = data.decode()
-    inline = re.findall(r"\]\(\s*(<[^>\n]+>|[^\s)]+)", text)
-    definitions = re.findall(r"(?m)^ {0,3}\[[^\]]+\]:[ \t]*(<[^>\n]+>|\S+)", text)
-    for ref in inline + definitions:
-        target = unquote(ref.strip("<>").split("#", 1)[0].split("?", 1)[0])
-        if not target or re.match(r"^https?://", target, re.IGNORECASE):
-            continue
-        dest = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
-        require(dest in files, "missing or unsafe local Markdown reference")
+    text = data.decode().replace("\r\n", "\n").replace("\r", "\n")
+    patterns = (
+        r"\]\(\s*(<[^>\n]+>|[^\s)]+)",
+        r"(?m)^ {0,3}\[[^\]]+\]:[ \t]*(<[^>\n]+>|\S+)",
+    )
+    for pattern in patterns:
+        for match in re.finditer(pattern, text):
+            ref = match.group(1)
+            target = unquote(ref.strip("<>").split("#", 1)[0].split("?", 1)[0])
+            if not target or re.match(r"^https?://", target, re.IGNORECASE):
+                continue
+            dest = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
+            if dest not in files:
+                line = 1 + text.count("\n", 0, match.start(1))
+                raise MarkdownReferenceError(path, files, line)
 
 
 def probe(files, name, version):

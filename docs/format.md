@@ -10,6 +10,15 @@ Skillpack 0.1 uses a deliberately small profile for text-only assistant Skills.
 - Relative Markdown links in simple inline links and reference definitions must resolve to included files. External HTTP links and section fragments are not fetched or tested. Complex Markdown syntax, implicit paths in prose, arbitrary YAML, scripts and HTML links need manual review.
 - Optional [probe.json](../examples/v1/probe.json) declares the matching name and version plus paths to a flat JSON object and a text template. Use `$field` placeholders. The sample output is limited to 4,096 characters. Compare output with an independently specified expectation.
 
+## Locate a Markdown link
+
+When the prepared package contains a missing or unsafe local Markdown reference, the CLI exits with 2. It reports a document ID and a one-based line number. For example, an error with `"file_id": "f003"` and `"line": 2` refers to line 2 of the third file in sorted relative-path order, including non-Markdown files but excluding the generated root manifest. Adding or renaming a file can change the IDs.
+
+- The line points to the destination in the prepared document. Supplying `--version` can add one or two lines to the header in the copy. The source stays unchanged.
+- Use `--show-file` on `pack` or `verify` to include the relative filename in that error. It also works during store operations that validate a package. The CLI omits the link text and destination. Treat filenames as sensitive.
+- Use `[guide](<references/user guide.md>)` or `[guide]: <references/user guide.md>` for a path with spaces. Check the filename, capitalization and location relative to the document. A simple text pattern can also match example links in code blocks. Review these manually.
+- `scan` checks for leftover sensitive data. Use `pack --dry-run` to check packaging and links.
+
 ## Redaction
 
 Keep mapping files outside the source. Use 1–256 nonempty literal string pairs. Mappings run simultaneously and case-sensitively. Overlapping keys and replacements that reintroduce keys are refused. The residual search also checks case-folded keys. Inspect ambiguous matches manually. Never assume a value is safe just because it looks ordinary.

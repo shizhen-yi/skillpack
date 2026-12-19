@@ -19,4 +19,8 @@ The first and last labels must match. Compare the middle label with `receipt.jso
 
 首尾展签应完全一致。中间的新版输出可与 `receipt.json` 核对。工具只加载本地样例和模板。`skills` 下的两个操作 Skill 需要配合命令行工具使用。实际宿主是否已切换需另行检查。
 
+A broken Markdown link reports a file ID and a line in the prepared copy. To see the relative document name on your machine, repeat `verify` with `--show-file`. Keep that output private.
+
+遇到断链，报错会显示文件编号和打包副本中的行号。在本机复查时给 `verify` 加上 `--show-file` 可查看相对文件名，请勿公开这份输出。
+
 [Read the guide and get the editable examples / 说明与可编辑样例](https://github.com/shizhen-yi/skillpack)

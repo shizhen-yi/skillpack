@@ -45,6 +45,16 @@ python3 -m skillpack pack examples/v2 --rules examples/rules.json --samples exam
 
 `--rules` and `--samples` are optional. For an unversioned Skill, add `--version 1.0.0` to write `metadata.version` into the copy only. Review the final text, datasets, scripts and filenames before sharing. The scanner cannot infer which plain words, values or combinations are confidential.
 
+### Find a broken link without sharing filenames
+
+If a Markdown link points to a missing file, the error gives a file ID and a line number. To find the document on your own machine, repeat the pack command with `--show-file` and `--dry-run`. For example, with a local source folder named `my-skill` and a fresh output name, run
+
+```sh
+python3 -m skillpack pack my-skill -o preview.zip --dry-run --show-file
+```
+
+Only the relative document name is added to the error. Keep that output local. For a filename with spaces, use `[guide](<references/user guide.md>)` and include the file. [How to read the line number](docs/format.md#locate-a-markdown-link).
+
 ## Upgrade and recover
 
 ```sh

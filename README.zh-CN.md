@@ -41,6 +41,16 @@ python3 -m skillpack verify first.zip --rules examples/rules.json --expect-name 
 - `--rules` 和 `--samples` 均为可选。缺版本的 Skill 可加 `--version 1.0.0`，只写入发布副本。建议参照[样例](examples/v1/SKILL.md)使用 `metadata.version`。当前支持简单的单行字段和 UTF-8 文本，遇到二进制、链接、隐藏文件等会停下。
 - 自动扫描只能发现已配置的内容和常见模式。普通词语、业务数字和组合信息仍可能泄露。发布前需本地复核全部文件和样例，尤其是脚本、服务说明及派生文档。
 
+### 找到断链在哪一行
+
+打包时遇到失效的 Markdown 链接，默认报错只给文件编号和行号。想知道具体是哪个文档，在自己的电脑上加 `--show-file` 和 `--dry-run` 复查。假设源目录叫 `my-skill`，且当前目录没有 `preview.zip`，运行下面这条命令。
+
+```sh
+python3 -m skillpack pack my-skill -o preview.zip --dry-run --show-file
+```
+
+报错会额外显示文档的相对路径。请把这份输出留在本机。文件名含空格时可以写成 `[说明](<references/使用 说明.md>)`，并将目标文件一起打包。行号指打包副本中的位置，补写版本信息后可能与原文相差一至两行。
+
 ## 切换版本
 
 ```sh
