@@ -55,6 +55,16 @@ python3 -m skillpack pack my-skill -o preview.zip --dry-run --show-file
 
 Only the relative document name is added to the error. Keep that output local. For a filename with spaces, use `[guide](<references/user guide.md>)` and include the file. [How to read the line number](docs/format.md#locate-a-markdown-link).
 
+**Writing a Markdown tutorial?** Put placeholder links inside a closed top-level code fence. In the example below, only `guide.md` must ship. The placeholder stays in the document and the privacy scan still reads it.
+
+````md
+[Guide](guide.md)
+
+```md
+[Example](placeholder.md)
+```
+````
+
 ## Upgrade and recover
 
 ```sh

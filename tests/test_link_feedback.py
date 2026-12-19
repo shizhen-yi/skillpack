@@ -111,3 +111,19 @@ class LinkFeedbackTests(unittest.TestCase):
         self.assertEqual(set(blocked), {"error", "findings"})
         self.assertNotIn("fictional@", json.dumps(blocked))
         self.assertNotIn("drafts", json.dumps(blocked))
+
+    def test_example_link_is_packaged_unchanged_and_zip_verifies(self):
+        body = "```md\n[placeholder](not-a-file.md)\n```\n[actual](../SKILL.md)\n"
+        self.document.write_text(body, encoding="utf8")
+        packed = self.pack(code=0)
+        self.assertEqual(packed["sha256"], self.cli("verify", self.archive, code=0)["sha256"])
+        import zipfile
+        with zipfile.ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("drafts/展览 说明.md"), body.encode())
+
+    def test_residual_scanner_still_sees_inside_fences(self):
+        self.document.write_text("~~~\nfictional@example.org\n~~~\n", encoding="utf8")
+        result = self.pack(code=1)
+        self.assertTrue(result["findings"])
+        self.assertNotIn("fictional@", json.dumps(result))
+        self.assertFalse(self.archive.exists())

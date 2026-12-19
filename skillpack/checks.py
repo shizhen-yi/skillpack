@@ -246,9 +246,40 @@ class MarkdownReferenceError(ValueError):
         self.line = line
 
 
+FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+FENCE_CLOSE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+
+
+def _mask_closed_fences(text):
+    """Skip example links only in closed, top-level Markdown code fences.
+
+    Preserve line numbers. Leave an unclosed block visible to link checks.
+    This view is local to links(). Other checks still see all original text.
+    """
+    lines = text.split("\n")
+    marker = None
+    for i, line in enumerate(lines):
+        if marker is None:
+            opening = FENCE_OPEN.fullmatch(line)
+            if not opening:
+                continue
+            token, info = opening.groups()
+            if token[0] == "`" and "`" in info:
+                continue
+            marker, start = token, i
+        else:
+            closing = FENCE_CLOSE.fullmatch(line)
+            if closing and closing[1].startswith(marker):
+                for j in range(start, i + 1):
+                    lines[j] = ""
+                marker = None
+    return "\n".join(lines)
+
+
 def links(path, data, files):
     """Check simple relative inline Markdown links and reference definitions."""
     text = data.decode().replace("\r\n", "\n").replace("\r", "\n")
+    text = _mask_closed_fences(text)
     patterns = (
         r"\]\(\s*(<[^>\n]+>|[^\s)]+)",
         r"(?m)^ {0,3}\[[^\]]+\]:[ \t]*(<[^>\n]+>|\S+)",

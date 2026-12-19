@@ -16,7 +16,7 @@ When the prepared package contains a missing or unsafe local Markdown reference,
 
 - The line points to the destination in the prepared document. Supplying `--version` can add one or two lines to the header in the copy. The source stays unchanged.
 - Use `--show-file` on `pack` or `verify` to include the relative filename in that error. It also works during store operations that validate a package. The CLI omits the link text and destination. Treat filenames as sensitive.
-- Use `[guide](<references/user guide.md>)` or `[guide]: <references/user guide.md>` for a path with spaces. Check the filename, capitalization and location relative to the document. A simple text pattern can also match example links in code blocks. Review these manually.
+- Use `[guide](<references/user guide.md>)` or `[guide]: <references/user guide.md>` for a path with spaces. Check the filename, capitalization and location relative to the document. The link check skips closed top-level fenced examples. Start with at most three spaces and at least three backticks or tildes. Close with the same character repeated at least as many times and only trailing whitespace. Unclosed blocks stay subject to link checks. The scanner still inspects the whole file for private strings. Inline code spans, indented examples and nested Markdown constructs may still require manual review.
 - `scan` checks for leftover sensitive data. Use `pack --dry-run` to check packaging and links.
 
 ## Redaction
