@@ -2,11 +2,13 @@
 
 [English](README.md)
 
-**回退一个 Skill，旧版引用的文件也能一起回来吗？**
+**两个版本都是 15 个文件，升级前怎么知道哪个脚本变了？**
 
-你指定哪些内容要脱敏，Skillpack 负责替换、打包、校验，并保存可切换的本地版本。拿一张展签试试。升级后，作者挪到第一行，排版指南也从 `legacy.md` 换成了 `style.md`。
+Skillpack 在本机核对两个版本的文件，列出新增、移出、修改和不变的数量。用 [Claim Match 两个公开版本实测](docs/claim-match.md#中文复现)，文件名一个都没变，改动却有 3 处，其中一处在 Python 脚本里。
 
-**[看回退演示，查旧文件有没有回来 →](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh#upgrade)**
+你也可以指定要脱敏的内容、打包并校验 ZIP。先用展签样例试一次。升级后，作者挪到第一行，排版指南从 `legacy.md` 换成 `style.md`。点「查看文件名」，再切到「回退」，看看哪份指南会回来。
+
+**[在线预演升级和回退 →](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh#upgrade)**
 
 [![新版展签把作者放在第一行，引用 style.md。回退后，作者回到第二行，legacy.md 也回来了。](docs/rollback-zh.png)](https://shizhen-yi.github.io/shizhen-yi/skillpack/?lang=zh#upgrade)
 
@@ -81,13 +83,17 @@ python3 -m skillpack pack my-skill -o preview.zip --dry-run --show-file
 python3 -m skillpack pack examples/v2 --rules examples/rules.json --samples examples/samples -o second.zip
 python3 -m skillpack install first.zip --root demo-store
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
-python3 -m skillpack upgrade second.zip --root demo-store --dry-run
+python3 -m skillpack upgrade second.zip --root demo-store --dry-run --changes counts
+python3 -m skillpack upgrade second.zip --root demo-store --dry-run --changes files
 python3 -m skillpack upgrade second.zip --root demo-store
 python3 -m skillpack status gallery-label --root demo-store --expect 1.1.0
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.1.0
+python3 -m skillpack rollback gallery-label --root demo-store --dry-run --changes files
 python3 -m skillpack rollback gallery-label --root demo-store
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
 ```
+
+先看 `--changes counts`。展签应新增 1 个、移出 1 个、修改 3 个，另有 2 个文件不变。只想查看变化，执行完预演就停下。`--changes files` 会列出变动的相对路径，自己的文件名请留在本机。旧快照仍在磁盘上。[统计口径与限制](docs/format.md#preview-the-active-files)
 
 版本库保存完整快照，并将当前版本和回退历史一起切换。`status` 核对所有留存快照。`--show-path` 可显示完整路径，避免把它贴到公开报告中。收到外部包后，可在验证和安装时用 `--sha256` 核对从可信渠道取得的摘要。
 

@@ -96,10 +96,12 @@ def _verify(folder, name, version, expected):
     raw = read_file(folder / "manifest.json")
     require(sha(raw) == expected, "snapshot manifest changed")
     files = read_tree(folder, snapshot=True)
-    require(_bytes(validate(files, name, version)) == raw, "snapshot file set changed")
+    manifest = validate(files, name, version)
+    require(_bytes(manifest) == raw, "snapshot file set changed")
+    return manifest["files"]
 
 
-def _load(base):
+def _load(base, verified=None):
     state = load_json(read_file(base / "state.json", 1024 * 1024))
     require(
         isinstance(state, dict)
@@ -125,8 +127,40 @@ def _load(base):
     versions = base / "versions"
     require({p.name for p in versions.iterdir()} == set(snapshots), "untracked or missing snapshot")
     for v in snapshots:
-        _verify(versions / v, base.name, v, snapshots[v])
+        hashes = _verify(versions / v, base.name, v, snapshots[v])
+        # Only the active snapshot and its predecessor can be preview endpoints.
+        if verified is not None and v in stack[-2:]:
+            verified[v] = hashes
     return state
+
+
+def _preview(mode, allowed):
+    if mode is None:
+        return None
+    require(
+        allowed and mode in ("counts", "files"),
+        "use --changes counts or files with --dry-run on upgrade or rollback",
+    )
+    return {}
+
+
+def _changes(mode, source, target, before, after):
+    """Compare verified payloads. Never include per-file hashes or file contents."""
+    shared = before.keys() & after.keys()
+    names = {
+        "added": sorted(after.keys() - before.keys()),
+        "removed": sorted(before.keys() - after.keys()),
+        "modified": sorted(path for path in shared if before[path] != after[path]),
+    }
+    result = {
+        "from_version": source,
+        "to_version": target,
+        "unchanged": len(shared) - len(names["modified"]),
+        **{key: len(paths) for key, paths in names.items()},
+    }
+    if mode == "files":
+        result["files"] = names
+    return result
 
 
 def _receipt(base, state, dry_run=False):
@@ -174,7 +208,8 @@ def _stage(base, state, manifest, files):
             versions.rmdir()
 
 
-def deploy(root, manifest, files, *, upgrade=False, dry_run=False):
+def deploy(root, manifest, files, *, upgrade=False, dry_run=False, changes=None):
+    verified = _preview(changes, dry_run and upgrade)
     require(isinstance(manifest, dict) and {"name", "version"} <= set(manifest), "invalid manifest")
     name, version = manifest["name"], manifest["version"]
     base = _base(root, name)
@@ -184,7 +219,7 @@ def deploy(root, manifest, files, *, upgrade=False, dry_run=False):
         require(exists == upgrade, "use upgrade for installed skills and install for new ones")
         history, snapshots = [], {}
         if exists:
-            old = _load(base)
+            old = _load(base, verified)
             require(_version(version) > _version(old["current"]), "upgrade needs a newer version")
             history = old["history"] + [old["current"]]
             snapshots = old["snapshots"]
@@ -202,14 +237,21 @@ def deploy(root, manifest, files, *, upgrade=False, dry_run=False):
                 _stage(base, state, manifest, files)
             except OSError:
                 raise ValueError("could not commit snapshot") from None
-        return _receipt(base, state, dry_run)
+        receipt = _receipt(base, state, dry_run)
+        if verified is not None:
+            source = history[-1]
+            receipt["changes"] = _changes(
+                changes, source, version, verified[source], manifest["files"]
+            )
+        return receipt
 
 
-def rollback(root, name, *, dry_run=False):
+def rollback(root, name, *, dry_run=False, changes=None):
+    verified = _preview(changes, dry_run)
     base = _base(root, name)
     with _transaction(base, dry_run) as exists:
         require(exists, "skill is not installed")
-        state = _load(base)
+        state = _load(base, verified)
         require(state["history"], "no previous snapshot")
         previous = state["current"]
         state["current"] = state["history"].pop()
@@ -218,7 +260,13 @@ def rollback(root, name, *, dry_run=False):
                 _save(base, state)
             except OSError:
                 raise ValueError("could not commit rollback") from None
-        return dict(_receipt(base, state, dry_run), rolled_back_from=previous)
+        receipt = dict(_receipt(base, state, dry_run), rolled_back_from=previous)
+        if verified is not None:
+            target = state["current"]
+            receipt["changes"] = _changes(
+                changes, previous, target, verified[previous], verified[target]
+            )
+        return receipt
 
 
 def status(root, name):

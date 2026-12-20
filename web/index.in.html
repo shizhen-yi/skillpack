@@ -31,6 +31,45 @@ section{margin-top:30px}footer{margin-top:28px;padding-top:20px;border-top:1px s
 #comparison{display:block;border-block:1px solid var(--fine);padding:10px 0;margin:13px 0;font-weight:650;font-size:14px;color:var(--clay)}
 #caption{letter-spacing:.075em}#copy{display:block;margin:-8px 0 9px auto;font-size:14px;font-weight:600}
 #example{line-height:1.8;white-space:pre-wrap}#hash{margin-top:6px}
+#preview[hidden],#paths[hidden]{display:none}
+#commandPanel{display:grid;grid-template-columns:1.25fr 1fr;background:white;border:1px solid var(--fine);border-top:0}
+#preview,#commandPanel>div{min-width:0;padding:18px 28px}
+#preview{border-right:1px solid var(--fine)}
+#preview[hidden]+div{grid-column:1/-1}
+#tip{margin:0;font-size:14px}
+.piece{text-wrap:balance}
+@media(max-width:780px){
+  #commandPanel{grid-template-columns:100%}
+  #preview,#commandPanel>div{padding:14px 16px}
+  #preview{border-right:0;border-bottom:1px solid var(--fine)}
+}
+#direction{color:var(--clay);font-weight:600}
+#numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0;gap:4px}
+#numbers div{border-left:1px solid var(--fine);padding-left:7px}
+#numbers dt{font-size:12px;color:var(--muted)}
+#numbers dd{margin:0;font:24px Georgia,serif}
+#options{display:flex;gap:4px}
+#options button{padding:5px 12px;border:1px solid var(--fine);font-size:14px}
+#options [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#paths{margin-top:10px}
+#paths div{display:grid;grid-template-columns:80px 1fr;border-bottom:1px solid var(--fine);padding:5px 0}
+#paths span{font-size:13px;color:var(--muted)}
+#paths code{min-width:0}
+#cmd{margin:10px 0 4px}
+#copyPreview{display:block;margin:0 0 6px auto;font-size:14px;font-weight:600}
+#copyPreview[hidden]{display:none}
+#case{font-size:15px}
+@media(max-width:560px){
+  .gallery{grid-template-columns:22% 1fr;gap:8px;padding:12px}
+  .plaque{padding:8px}
+  .piece{font-size:15px}
+  .receipt{padding:16px}
+  #numbers dt{font-size:11px}
+  #numbers div{padding-left:3px}
+  #numbers{gap:1px}
+  #options button,#copyPreview{min-height:40px}
+}
+@media(max-width:360px){#numbers{grid-template-columns:1fr 1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -59,10 +98,25 @@ section{margin-top:30px}footer{margin-top:28px;padding-top:20px;border-top:1px s
 </svg>
 <div class="plaque"><div class="piece" id="output"></div></div>
 </div>
-<div class="receipt"><div class="tag" id="caption"></div><h2 id="version"></h2><p id="note"></p><div id="comparison"></div><pre id="cmd"></pre><small id="files"></small><small id="hash"></small></div>
+<div class="receipt"><div class="tag" id="caption"></div><h2 id="version"></h2><p id="note"></p><div id="comparison"></div>
+<small id="files"></small><small id="hash"></small></div>
+</div>
+<div id="commandPanel" aria-live="polite">
+<div id="preview" hidden>
+  <small id="direction"></small>
+  <dl id="numbers"></dl>
+  <div id="options" role="group">
+    <button type="button" id="counts"></button>
+    <button type="button" id="names" aria-controls="paths"></button>
+  </div>
+  <div id="paths" hidden></div>
+</div>
+<div><p id="tip"></p>
+<pre id="cmd"></pre><button type="button" id="copyPreview" hidden></button></div>
 </div>
 <section><div class="row"><h2 id="try"></h2><a id="kit" class="download" download href="skillpack-kit.zip"></a></div>
 <p id="how"></p><pre id="example"></pre><button id="copy" type="button"></button><small id="digest"></small></section>
+<p><a id="case" href="https://github.com/shizhen-yi/skillpack/blob/main/docs/claim-match.md"></a></p>
 <footer><small id="limits"></small><a id="docs" href="https://github.com/shizhen-yi/skillpack/tree/main/examples"></a></footer>
 </main>
 <script>
@@ -72,6 +126,8 @@ if(location.protocol==='file:'){
   const a=document.getElementById('kit');
   a.href=URL.createObjectURL(new Blob([dataBytes],{type:'application/zip'}));
   a.download='skillpack-kit.zip';
+}else{
+  document.getElementById('kit').href='skillpack-kit.zip?v='+data.artifacts['skillpack-kit.zip'];
 }
 let zh=new URLSearchParams(location.search).get('lang')==='zh';
 const set=(id,value)=>{document.getElementById(id).textContent=value};
@@ -97,6 +153,48 @@ async function copyText(button,block){
   }
   setTimeout(()=>{if(active())button.textContent=original},1900);
 }
+function preview(row,command,showNames=false){
+  const byId=id=>document.getElementById(id);
+  const diff=row.changes,copy=byId('copyPreview'),paths=byId('paths');
+  byId('preview').hidden=copy.hidden=!diff;
+  paths.hidden=!showNames;
+  paths.replaceChildren();
+  if(!diff){
+    set('tip',tr('Install the sample in a fresh demo-store.','把样例安装到新建的 demo-store 目录。'));
+    set('cmd',command);
+    return;
+  }
+  set('direction',tr('Dry run · ','预演 · ')+diff.from_version+' → '+diff.to_version);
+  const labels={added:tr('Added','新增'),removed:tr('Removed','移出'),modified:tr('Modified','修改'),unchanged:tr('Unchanged','不变')};
+  const numbers=byId('numbers');
+  numbers.replaceChildren();
+  for(const [key,label] of Object.entries(labels)){
+    const item=document.createElement('div'),term=document.createElement('dt'),count=document.createElement('dd');
+    term.textContent=label;
+    count.textContent=diff[key];
+    item.append(term,count);
+    numbers.append(item);
+    if(showNames)for(const path of diff.files[key]||[]){
+      const line=document.createElement('div'),kind=document.createElement('span'),name=document.createElement('code');
+      kind.textContent=label;
+      name.textContent=path;
+      line.append(kind,name);
+      paths.append(line);
+    }
+  }
+  set('counts',tr('Counts','只看数量'));
+  set('names',tr('File names','查看文件名'));
+  byId('options').setAttribute('aria-label',tr('Preview detail','预演详情'));
+  byId('counts').setAttribute('aria-pressed',String(!showNames));
+  byId('names').setAttribute('aria-pressed',String(showNames));
+  byId('counts').onclick=()=>preview(row,command);
+  byId('names').onclick=()=>preview(row,command,true);
+  set('tip',tr('Run with '+diff.from_version+' active. This command leaves the store untouched.',
+    '在 '+diff.from_version+' 版启用时执行。预演不会改动版本库。'));
+  set('cmd',command+' --dry-run --changes '+(showNames?'files':'counts'));
+  copy.textContent=copy.dataset.label=tr('Copy dry-run command','复制预演命令');
+  copy.onclick=()=>copyText(copy,byId('cmd'));
+}
 function render(){
   document.documentElement.lang=tr('en','zh-CN');
   const n=active(), row=data.steps[n], pkg=data.packages[row.package];
@@ -113,7 +211,7 @@ function render(){
   set('version',tr('Local snapshot ','本地快照 ')+row.version);
   set('note',tr([
     'The first template puts the maker on the second line. Its reference file is included in the snapshot.',
-    'The template changed. This copy loads the new style guide. The earlier release remains intact.',
+    'The maker moves to line one. The new Skill references a different style guide. Both snapshots stay on disk.',
     'The original output and every file match the first install. The newer snapshot is still available.'
   ][n],[
     '原版把作者单独放在第二行。排版指南和模板一起保存在快照里。',
@@ -123,7 +221,7 @@ function render(){
   const ref=i=>data.packages[i].files.find(f=>f.startsWith('references/')).split('/').pop();
   set('comparison',n===0?tr('Original guide · ','原始指南 · ')+ref(0):ref(n===1?0:1)+'   →   '+ref(n===1?1:0));
   const target=n===2?'gallery-label':'examples/gallery-label-v'+(n+1)+'.zip';
-  set('cmd','python3 skillpack.pyz '+row.op+' '+target+' --root demo-store');
+  preview(row,'python3 skillpack.pyz '+row.op+' '+target+' --root demo-store');
   set('files',pkg.files.length+tr(' files · ',' 个文件 · ')+pkg.files.find(f=>f.startsWith('references/')));
   set('hash','ZIP SHA-256  '+pkg.sha256);
   set('try',tr('Run it on your machine','在本机复现'));
@@ -135,6 +233,7 @@ function render(){
   document.getElementById('copy').onclick=e=>copyText(e.currentTarget,document.getElementById('example'));
   set('digest','KIT SHA-256  '+data.artifacts['skillpack-kit.zip']);
   set('limits',tr('Local template check · no external agent or model call','本地模板核对 · 未调用外部宿主或模型'));
+  set('case',tr('Both releases had 15 files. Which script changed? Try Claim Match ↗','两版各有 15 个文件，哪个脚本变了？用 Claim Match 试一次 ↗'));
   set('docs',tr('Inspect the source examples ↗','查看原始示例 ↗'));
 }
 document.getElementById('lang').onclick=()=>{zh=!zh;render()};

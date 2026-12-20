@@ -46,6 +46,12 @@ def parser():
             q.add_argument("--root", required=True, type=Path, help="dedicated local store")
         if op in ("pack", "install", "upgrade", "rollback"):
             q.add_argument("--dry-run", action="store_true", help="validate without writing")
+        if op in ("upgrade", "rollback"):
+            q.add_argument(
+                "--changes",
+                choices=("counts", "files"),
+                help="with --dry-run, count changes or also list relative filenames locally",
+            )
         if op != "scan":
             q.add_argument(
                 "--show-file",
@@ -119,10 +125,17 @@ def run(a):
                 "file_count": len(files),
                 "residuals": 0,
             }
-        result = store.deploy(a.root, m, files, upgrade=op == "upgrade", dry_run=a.dry_run)
+        result = store.deploy(
+            a.root,
+            m,
+            files,
+            upgrade=op == "upgrade",
+            dry_run=a.dry_run,
+            changes=getattr(a, "changes", None),
+        )
         return dict(result, sha256=fingerprint, dry_run=a.dry_run)
     if op == "rollback":
-        return dict(store.rollback(a.root, a.name, dry_run=a.dry_run), dry_run=a.dry_run)
+        return store.rollback(a.root, a.name, dry_run=a.dry_run, changes=a.changes)
     result = store.status(a.root, a.name)
     require(a.expect is None or a.expect == result["version"], "unexpected active version")
     if op == "probe":

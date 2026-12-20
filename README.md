@@ -2,11 +2,13 @@
 
 [中文指南](README.zh-CN.md)
 
-**When you roll back a Skill, do you get its files back too?**
+**Two Skill releases. Fifteen files each. Which script changed?**
 
-Skillpack replaces private data you specify, checks the ZIP and keeps local versions you can switch between. Try it on a museum label. The upgrade moves the maker’s name and replaces `legacy.md` with `style.md`.
+Skillpack previews what an upgrade or rollback would change before you switch local versions. I tried it on [two releases of Claim Match](docs/claim-match.md). Every filename stayed the same. Three files changed, including a Python script.
 
-**[Replay the rollback and check which file comes back →](https://shizhen-yi.github.io/shizhen-yi/skillpack/#upgrade)**
+You can also replace private data you specify, package the Skill and check the ZIP. Try the museum label below. Select **File names**, then **Roll back**. Watch what happens to `legacy.md` and `style.md`.
+
+**[Preview an upgrade and reverse it →](https://shizhen-yi.github.io/shizhen-yi/skillpack/#upgrade)**
 
 [![Version 1.1.0 uses style.md and puts the maker on line one. Rolling back to 1.0.0 restores legacy.md and the original second line.](docs/rollback-en.png)](https://shizhen-yi.github.io/shizhen-yi/skillpack/#upgrade)
 
@@ -82,13 +84,17 @@ Continue with `first.zip` and `second.zip` from the source example above. For th
 ```sh
 python3 -m skillpack install first.zip --root demo-store
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
-python3 -m skillpack upgrade second.zip --root demo-store --dry-run
+python3 -m skillpack upgrade second.zip --root demo-store --dry-run --changes counts
+python3 -m skillpack upgrade second.zip --root demo-store --dry-run --changes files
 python3 -m skillpack upgrade second.zip --root demo-store
 python3 -m skillpack status gallery-label --root demo-store --expect 1.1.0
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.1.0
+python3 -m skillpack rollback gallery-label --root demo-store --dry-run --changes files
 python3 -m skillpack rollback gallery-label --root demo-store
 python3 -m skillpack probe gallery-label --root demo-store --expect 1.0.0
 ```
+
+Start with `--changes counts`. Expect 1 added, 1 removed, 3 modified and 2 unchanged. Stop after the dry run for a preview only. Use `--changes files` locally to see the affected paths. Keep private filenames out of shared logs. Removed files remain in the older snapshot. [How the counts work](docs/format.md#preview-the-active-files)
 
 Use `--sha256` with a trusted digest on verify, install or upgrade. Use `status --show-path` locally if you need the exact snapshot location. Skillpack manages its own directory. It does not register Skills in a host, modify an existing agent setup or establish which version a running host cached. Confirm actual host loading separately.
 

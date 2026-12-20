@@ -43,4 +43,15 @@ The installer checks files before committing one atomic state-file replacement. 
 
 If interrupted, establish that no writer remains. Preserve the entire store, including any lock or partial snapshot. If checks fail, recover a known-good archive into a fresh root and compare the probe before using it. Avoid deleting evidence to force a rollback.
 
+### Preview the active files
+
+Only `upgrade` and `rollback` accept `--dry-run --changes counts` or `--dry-run --changes files`. Using `--changes` on a write fails. Omit it for the original receipt. Both modes validate all snapshots and add a `changes` object to the dry-run receipt.
+
+- `from_version` is active now. `to_version` would become active after the switch.
+- `added` and `removed` count paths entering and leaving the active set. A rename counts as one of each. Older snapshots stay on disk.
+- `modified` counts shared paths whose file digests differ. `unchanged` counts shared paths with matching digests. The generated `manifest.json` is excluded.
+- Only `files` includes `changes.files`. It holds three sorted path lists for `added`, `removed` and `modified`. Neither mode includes the file contents or per-file hashes.
+
+Keep path lists local. The ordinary receipt still contains the Skill name, relative snapshot location and version information. Use just the `changes` object from `counts` if you need to share anonymous counts, and review the version numbers first. Comparing files cannot establish whether their changes are safe to run.
+
 CLI results are JSON. Exit 0 indicates success, 1 indicates residual findings and 2 indicates input, state or filesystem errors. Paths are relative to the store by default. Use `status --show-path` only for local inspection. Probe output contains user-supplied sample values.

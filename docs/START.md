@@ -8,12 +8,18 @@ Unzip the kit and run the commands from its directory with Python 3.9 or later. 
 python3 skillpack.pyz verify examples/gallery-label-v1.zip
 python3 skillpack.pyz install examples/gallery-label-v1.zip --root demo-store
 python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.0.0
-python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store --dry-run
+python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store --dry-run --changes counts
+python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store --dry-run --changes files
 python3 skillpack.pyz upgrade examples/gallery-label-v2.zip --root demo-store
 python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.1.0
+python3 skillpack.pyz rollback gallery-label --root demo-store --dry-run --changes files
 python3 skillpack.pyz rollback gallery-label --root demo-store
 python3 skillpack.pyz probe gallery-label --root demo-store --expect 1.0.0
 ```
+
+Pause after each dry run. In the upgrade preview `references/legacy.md` leaves the active set and `references/style.md` takes its place. The rollback preview reverses them. For your own Skill, start with `--changes counts`. Keep the filenames from `--changes files` private. Remove both `--dry-run` and `--changes` with its value to switch.
+
+每次预演后先停下看结果。升级时，`references/style.md` 取代 `references/legacy.md`。回退时，两个文件的增减方向正好相反。自己的 Skill 先用 `--changes counts` 看统计。`--changes files` 展示的文件名请保留在本机。确认切换时，去掉 `--dry-run` 和 `--changes` 及其参数。
 
 The first and last labels must match. Compare the middle label with `receipt.json`. The sample uses a simple text template. Skillpack never executes bundled scripts. The `skills` folder contains two optional assistant procedures that use this CLI. Keep the CLI available when you use them.
 

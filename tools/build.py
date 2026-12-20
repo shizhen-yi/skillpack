@@ -121,6 +121,31 @@ def demo(dest):
             args = [op, "--root", "library"]
             args += [SKILL] if op == "rollback" else [archive, "--sha256", digest(archive)]
             check(call(*args, "--dry-run")["version"] == package["version"], "preview version")
+            changes = None
+            if op != "install":
+                preview = [*args, "--dry-run", "--changes"]
+                counts = call(*preview, "counts")["changes"]
+                changes = call(*preview, "files")["changes"]
+                check(dict(counts, files=changes["files"]) == changes, "preview disagreement")
+                prior = report["steps"][-1]["version"]
+                check(changes["from_version"] == prior, "preview source")
+                check(changes["to_version"] == package["version"], "preview target")
+                call("status", SKILL, "--root", "library", "--expect", prior)
+                with zipfile.ZipFile(dest / (SKILL + "-v%d.zip" % (2 - n))) as old:
+                    with zipfile.ZipFile(archive) as new:
+                        before = set(old.namelist()) - {"manifest.json"}
+                        after = set(new.namelist()) - {"manifest.json"}
+                        shared = before & after
+                        changed = sorted(k for k in shared if old.read(k) != new.read(k))
+                paths = {
+                    "added": sorted(after - before),
+                    "removed": sorted(before - after),
+                    "modified": changed,
+                }
+                check(changes["files"] == paths, "wrong file list")
+                for kind, names in paths.items():
+                    check(counts[kind] == len(names), "wrong change count")
+                check(counts["unchanged"] == len(shared) - len(changed), "unchanged count")
             call(*args)
             current = call(
                 "status", SKILL, "--root", "library", "--show-path", "--expect", package["version"]
@@ -155,6 +180,7 @@ def demo(dest):
                     "version": current["version"],
                     "output": rendered["output"],
                     "history": current["history"],
+                    **({"changes": changes} if changes else {}),
                 }
             )
 

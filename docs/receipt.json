@@ -46,14 +46,56 @@
       "output": "Sample Vessel (1888) — Taylor Reed\nExhibit label | English",
       "history": [
         "1.0.0"
-      ]
+      ],
+      "changes": {
+        "added": 1,
+        "files": {
+          "added": [
+            "references/style.md"
+          ],
+          "modified": [
+            "SKILL.md",
+            "label.txt",
+            "probe.json"
+          ],
+          "removed": [
+            "references/legacy.md"
+          ]
+        },
+        "from_version": "1.0.0",
+        "modified": 3,
+        "removed": 1,
+        "to_version": "1.1.0",
+        "unchanged": 2
+      }
     },
     {
       "op": "rollback",
       "package": 0,
       "version": "1.0.0",
       "output": "Sample Vessel — 1888\nBy Taylor Reed",
-      "history": []
+      "history": [],
+      "changes": {
+        "added": 1,
+        "files": {
+          "added": [
+            "references/legacy.md"
+          ],
+          "modified": [
+            "SKILL.md",
+            "label.txt",
+            "probe.json"
+          ],
+          "removed": [
+            "references/style.md"
+          ]
+        },
+        "from_version": "1.1.0",
+        "modified": 3,
+        "removed": 1,
+        "to_version": "1.0.0",
+        "unchanged": 2
+      }
     }
   ],
   "skills": [
@@ -63,7 +105,7 @@
     },
     {
       "name": "skillpack-release",
-      "sha256": "ef89c8d10918d8eda8141e44f5ed9c3ca586574f6fa1c56479995335ed08c51a"
+      "sha256": "7b44a31e1a6800d33d3848582844ebbdc9625fe827d7bf48796d3b824de21e3b"
     }
   ]
 }
